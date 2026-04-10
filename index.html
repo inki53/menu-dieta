@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang='es'>
+<head>
+<meta charset='UTF-8'/>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+<title>Menú completo + Recetas</title>
+<link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css'/>
+<style>
+ body, div, table, td, th, select, option, label, .tabs .tab a { color:#000 !important; }
+ .select-dropdown li span { color:#000 !important; }
+ .menu-container { max-width:900px; margin:0 auto; padding:16px; }
+ h4 { text-align:center; font-weight:600; margin-top:12px; color:#000; }
+ table { width:100%; font-size:15px; border-collapse:collapse; }
+ td, th { padding:10px; border-bottom:1px solid #ddd; vertical-align:top; white-space:pre-line; }
+ thead th { background:#e0e0e0 !important; font-weight:600; color:#000 !important; }
+ #recipe-details { white-space:pre-wrap; font-size:15px; margin-top:20px; color:#000; }
+</style>
+</head>
+
+<body>
+<div class='menu-container'>
+<h4>Menú semanal</h4>
+
+<ul class='tabs'>
+ <li class='tab col s6'><a class='active' href='#menu'>Menú</a></li>
+ <li class='tab col s6'><a href='#recetas'>Recetas</a></li>
+</ul>
+
+<div id='menu' class='col s12'>
+ <div class='section'>
+     <div class='input-field'>
+         <select id='day-select'></select>
+         <label>Día de la semana</label>
+     </div>
+     <table>
+         <thead><tr><th>Horario</th><th>Menú</th></tr></thead>
+         <tbody id='menu-body'></tbody>
+     </table>
+ </div>
+</div>
+
+<div id='recetas' class='col s12'>
+ <div class='section'>
+     <div class='input-field'>
+         <select id='recipe-select'></select>
+         <label>Selecciona una receta</label>
+     </div>
+     <div id='recipe-details'></div>
+ </div>
+</div>
+
+</div>
+
+<script src='https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js'></script>
+<script>
+
+const menuData = {
+"Lunes": {
+"Desayuno": `1) 50 g de pan integral + tomate a rodajas + ¼ aguacate
+2) Batido con 200 ml de leche desnatada + 5 g cacao puro + 20 g harina avena + edulcorante`,
+"Media mañana": `1) Pieza de fruta
+2) Yogur natural`,
+"Comida": `120 g gnocchis
++ 120 g carne picada
++ 100 g tomate triturado
++ 20 g mozzarella rallada`,
+"Merienda": `1) Caqui tibio
+2) 2 crackers de espelta + 30 g jamón serrano`,
+"Cena": `Huevos revueltos (receta arriba)`
+},
+
+"Martes": {
+"Desayuno": `1) 50 g pan integral + tomate + ¼ aguacate
+2) Batido leche + cacao + avena`,
+"Media mañana": `1) Pieza de fruta
+2) Yogur natural`,
+"Comida": `Lentejas rojas estofadas (receta arriba)`,
+"Merienda": `Caqui tibio o crackers con jamón`,
+"Cena": `Ensalada con canónigos
++ 100 g queso fresco 0%
++ ½ aguacate
++ 15 g nueces
++ 60 g pavo a taquitos`
+},
+
+"Miércoles": {
+"Desayuno": `1) 50 g pan integral + tomate + ¼ aguacate
+2) Batido leche + cacao + avena`,
+"Media mañana": `Fruta o yogur`,
+"Comida": `Pollo con manzana (receta arriba)
++ 100 g arroz cocido`,
+"Merienda": `Caqui tibio + crackers + jamón`,
+"Cena": `Caldo cremoso (receta arriba)`
+},
+
+"Jueves": {
+"Desayuno": `1) 50 g pan integral + tomate + ¼ aguacate
+2) Batido leche + cacao + avena`,
+"Media mañana": `Fruta o yogur`,
+"Comida": `120 g espaguetis
++ 150 g salmón
++ 200 g verdura
++ un chorrito de salsa de soja`,
+"Merienda": `Caqui tibio o crackers con jamón`,
+"Cena": `Pechuga de pollo en salsa (receta arriba)`
+},
+
+"Viernes": {
+"Desayuno": `1) 50 g pan integral + tomate + ¼ aguacate
+2) Batido leche + cacao + avena`,
+"Media mañana": `Fruta o yogur`,
+"Comida": `Caldo con arroz, pollo y verduras (receta arriba)`,
+"Merienda": `Caqui tibio o crackers con jamón`,
+"Cena": `1 pan de hamburguesa
++ 1 hamburguesa de pollo o ternera
++ 1 loncha de queso
++ 1 huevo a la plancha
++ lechuga`
+},
+
+"Sábado": {
+"Desayuno": `Mousse de chocolate (receta arriba)`,
+"Media mañana": `Fruta`,
+"Comida": `Ternera guisada (receta arriba)`,
+"Merienda": `Pieza de fruta`,
+"Cena": `190 g merluza + 200 g verdura`
+},
+
+"Domingo": {
+"Desayuno": ``,
+"Media mañana": `Fruta o yogur`,
+"Comida": `COMIDA LIBRE`,
+"Merienda": ``,
+"Cena": `1 lubina + 200 g verdura`
+}
+};
+
+const recipesData = {
+"Caldo con arroz, pollo y verduras": `Ingredientes:
+• 60 g pechuga de pollo en cubos
+• 2 cucharadas de arroz (20 g)
+• 1 puerro pequeño picado
+• 1 zanahoria picada
+• ½ calabacín
+• 1 cucharada aceite de oliva
+• 550 ml agua
+• Sal, pimienta, laurel opcional
+
+Preparación:
+1. Pochar el puerro suavemente.
+2. Añadir el pollo, la zanahoria y el calabacín.
+3. Añadir agua, arroz y laurel.
+4. Cocinar 20-25 min.`,
+
+"Caldo cremoso de calabaza con huevo escalfado": `Ingredientes:
+• 180 g calabaza
+• 1 puerro
+• 1 huevo
+• 1 cucharada aceite
+• 450-500 ml agua
+• Sal, pimienta, jengibre opcional
+
+Preparación:
+1. Cocer 20 min.
+2. Triturar.
+3. Escalfar huevo 3-4 min.`,
+
+"Pollo con manzana cocinada y espinacas": `Ingredientes:
+• 120 g pollo
+• 1 manzana
+• Espinacas
+• Jengibre
+• Aceite, sal, pimienta
+
+Preparación:
+1. Saltear pollo.
+2. Añadir manzana.
+3. Añadir espinacas y jengibre.
+4. Salpimentar.`,
+
+"Huevos revueltos con calabacín y puerro": `Ingredientes:
+• 2 huevos
+• 1 puerro
+• ½ calabacín
+• Aceite, sal, pimienta
+
+Preparación:
+1. Cocinar verduras 8 min.
+2. Añadir huevos y remover.`,
+
+"Ternera guisada con zanahoria y calabaza": `Ingredientes:
+• 120 g ternera
+• Zanahoria, calabaza
+• Ajo, aceite
+• Caldo vegetal
+• Laurel, sal, pimienta
+
+Preparación:
+1. Marcar ternera.
+2. Añadir verduras.
+3. Añadir caldo.
+4. Cocinar 35 min.`,
+
+"Pechuga de pollo en salsa de arándanos": `Ingredientes:
+• 120 g pollo
+• 80 g arándanos
+• Limón, miel opcional
+• Aceite, sal, pimienta
+
+Preparación:
+1. Cocinar el pollo.
+2. Cocinar arándanos 4-6 min.
+3. Triturar o dejar entero.
+4. Servir.`,
+
+"Lentejas rojas estofadas con huevo duro": `Ingredientes:
+• 60 g lentejas
+• Zanahoria, calabacín, puerro
+• Huevo
+• Agua, aceite, sal
+
+Preparación:
+1. Sofreír puerro.
+2. Añadir verduras.
+3. Añadir lentejas y agua.
+4. Cocinar 18 min y servir con huevo duro.`,
+
+"Caqui tibio con canela y crema de coco": `Ingredientes:
+• 1 caqui
+• Yogur coco
+• Canela
+
+Preparación:
+1. Calentar caqui 3-4 min.
+2. Añadir yogur y canela.`,
+
+"Mousse rápida de chocolate": `Ingredientes:
+• ½ plátano
+• Cacao puro
+• Yogur coco
+• Vainilla
+
+Preparación:
+1. Triturar.
+2. Refrigerar 20-30 min.`
+};
+
+document.addEventListener("DOMContentLoaded",function(){
+
+ M.Tabs.init(document.querySelectorAll('.tabs'));
+
+ const daySelect=document.getElementById("day-select");
+ const recipeSelect=document.getElementById("recipe-select");
+ const menuBody=document.getElementById("menu-body");
+ const recipeDetails=document.getElementById("recipe-details");
+
+ Object.keys(menuData).forEach(d=>{
+  let op=document.createElement("option");
+  op.value=d;
+  op.textContent=d;
+  daySelect.appendChild(op);
+ });
+
+ Object.keys(recipesData).sort((a,b)=>a.localeCompare(b,"es"))
+ .forEach(r=>{
+  let op=document.createElement("option");
+  op.value=r;
+  op.textContent=r;
+  recipeSelect.appendChild(op);
+ });
+
+ M.FormSelect.init(document.querySelectorAll("select"));
+
+ function updateMenu(){
+  const d=daySelect.value;
+ 	menuBody.innerHTML="";
+  ["Desayuno","Media mañana","Comida","Merienda","Cena"].forEach(cat=>{
+   let tr=document.createElement("tr");
+   tr.innerHTML = `<td><b>${cat}</b></td><td>${menuData[d][cat]||""}</td>`;
+   menuBody.appendChild(tr);
+  });
+ }
+
+ function updateRecipe(){
+  recipeDetails.textContent = recipesData[recipeSelect.value];
+ }
+
+ daySelect.value="Lunes";
+ recipeSelect.selectedIndex=0;
+ updateMenu();
+ updateRecipe();
+
+ daySelect.addEventListener("change",updateMenu);
+ recipeSelect.addEventListener("change",updateRecipe);
+});
+</script>
+
+</body>
+</html>
